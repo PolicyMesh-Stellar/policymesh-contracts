@@ -7,39 +7,29 @@
 [![Rust & Soroban CI](https://github.com/PolicyMesh-Stellar/policymesh-contracts/actions/workflows/rust-ci.yml/badge.svg)](https://github.com/PolicyMesh-Stellar/policymesh-contracts/actions/workflows/rust-ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Open-source **Policy-as-Code** Soroban smart contracts for **OpenZeppelin Soroban Smart Accounts**, providing composable on-chain authorization guardrails for human users and autonomous AI agents.
+On-chain Soroban smart contracts implementing composable authorization policies for OpenZeppelin Smart Accounts on Stellar: a versioned policy registry, a coercion-resistant duress lockdown with timelocked guardian recovery, and a rolling-window stroop spending cap for autonomous AI agents.
 
-## Contracts
+## Deployed Testnet Contracts
 
-| Crate | Purpose |
-| :--- | :--- |
-| [`policy-registry`](contracts/policy-registry/src/lib.rs) | Admin-governed registry of versioned PolicyMesh WASM hashes and active flags |
-| [`duress-policy`](contracts/duress-policy/src/lib.rs) | Coercion-resistant account lockdown with guardian-initiated timelocked recovery |
-| [`agent-spend-cap`](contracts/agent-spend-cap/src/lib.rs) | Rolling-window stroop spending limits for autonomous AI agent signers |
+| Contract | Testnet Contract ID | Explorer |
+| :--- | :--- | :--- |
+| **`policy-registry`** | `CA46AUUJQV6XX3X5NPSGXB5W6ZXKAYCLGGQJWCQHXAIB6UMH4KKIRKRP` | [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CA46AUUJQV6XX3X5NPSGXB5W6ZXKAYCLGGQJWCQHXAIB6UMH4KKIRKRP) |
+| **`duress-policy`** | `CDERPYJNBZIAGJ6SIKMGHNR74OBNKUN4CUQTSS5UJN74LSFRPJWY4DAW` | [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDERPYJNBZIAGJ6SIKMGHNR74OBNKUN4CUQTSS5UJN74LSFRPJWY4DAW) |
+| **`agent-spend-cap`** | `CAP54CZFFZRZU62JGECQQY5EKEYFQLZV23L4QZU2ESM432ZOTLQ5XHYA` | [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CAP54CZFFZRZU62JGECQQY5EKEYFQLZV23L4QZU2ESM432ZOTLQ5XHYA) |
 
-See [POLICY_SPEC.md](POLICY_SPEC.md) for full storage layouts, error codes, and event schemas.
+Full deployment records and WASM hashes live in [DEPLOYMENTS.md](DEPLOYMENTS.md). Technical protocol documentation lives in [docs/SUMMARY.md](docs/SUMMARY.md) and [POLICY_SPEC.md](POLICY_SPEC.md).
 
 ## Quickstart
 
 ### Prerequisites
 - Rust `1.91+` with `wasm32v1-none` target (`rustup target add wasm32v1-none`)
-- Stellar CLI `v30.0.0+` (`stellar --version`)
+- Stellar CLI `v30.0.0+`
 
-### Build & Test
+### Test, Lint & Build
 ```bash
-# Run all unit tests
 cargo test --workspace
-
-# Run strict linter
 cargo clippy --workspace --all-targets -- -D warnings
-
-# Build optimized Soroban WASM artifacts
 stellar contract build
-```
-
-### Deploy to Stellar Testnet
-```powershell
-./scripts/deploy-testnet.ps1 -Identity <your-funded-testnet-identity>
 ```
 
 ## Ecosystem Repositories
@@ -47,5 +37,18 @@ stellar contract build
 - **TypeScript SDK & MPP 402 Watchtower:** [`PolicyMesh-Stellar/policymesh-sdk`](https://github.com/PolicyMesh-Stellar/policymesh-sdk)
 - **Web Studio & Attack Sandbox:** [`PolicyMesh-Stellar/policymesh-studio`](https://github.com/PolicyMesh-Stellar/policymesh-studio)
 
-## Security
-These contracts are **unaudited**. See [SECURITY.md](SECURITY.md) before any production use.
+## Maintainers
+
+| Maintainer | GitHub | Contact |
+| :--- | :--- | :--- |
+| **PolicyMesh Core** | [@techAlhaji](https://github.com/techAlhaji) | `ademolabuild@gmail.com` |
+
+## Contributing & Security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and open issues labeled [`drips-wave`](https://github.com/PolicyMesh-Stellar/policymesh-contracts/issues?q=is%3Aopen+label%3Adrips-wave). These contracts are **unaudited** — see [SECURITY.md](SECURITY.md) before any production use.
+
+## Contributors
+
+<a href="https://github.com/PolicyMesh-Stellar/policymesh-contracts/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=PolicyMesh-Stellar/policymesh-contracts" alt="Contributors" />
+</a>
