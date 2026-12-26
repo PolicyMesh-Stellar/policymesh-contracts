@@ -150,3 +150,98 @@ impl AgentSpendCap {
         Ok(usage)
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use soroban_sdk::testutils::{Address as _, Ledger};
+    use soroban_sdk::Env;
+
+    #[test]
+    fn test_within_cap_over_cap_and_window_reset() {
+        let env = Env::default();
+        env.mock_all_auths();
+        env.ledger().with_mut(|li| {
+            li.sequence_number = 500;
+        });
+
+        let contract_id = env.register(AgentSpendCap, ());
+        let client = AgentSpendCapClient::new(&env, &contract_id);
+        let smart_account = Address::generate(&env);
+
+        // 10 XLM (100_000_000 stroops) per 100-ledger rolling window
+        let max_per_window: i128 = 100_000_000;
+        let window_ledgers: u32 = 100;
+
+        client.install(&smart_account, &max_per_window, &window_ledgers);
+
+        // Within-cap spends
+        client.enforce_spend(&smart_account, &40_000_000);
+        client.enforce_spend(&smart_account, &50_000_000);
+
+        let usage = client.get_usage(&smart_account);
+        assert_eq!(usage.window_start, 500);
+        assert_eq!(usage.spent, 90_000_000);
+
+        // Over-cap spend (90M + 20M = 110M > 100M) must be rejected
+        assert_eq!(
+            client.try_enforce_spend(&smart_account, &20_000_000),
+            Err(Ok(CapError::SpendLimitExceeded))
+        );
+
+        // Usage must remain unchanged after rejected spend
+        assert_eq!(client.get_usage(&smart_account).spent, 90_000_000);
+
+        // Exact remaining cap (10M) succeeds
+        client.enforce_spend(&smart_account, &10_000_000);
+        assert_eq!(client.get_usage(&smart_account).spent, 100_000_000);
+
+        // Advance ledger past window expiration (500 + 100 = 600)
+        env.ledger().with_mut(|li| {
+            li.sequence_number = 600;
+        });
+
+        // Window resets cleanly and allows new spend
+        client.enforce_spend(&smart_account, &75_000_000);
+        let reset_usage = client.get_usage(&smart_account);
+        assert_eq!(reset_usage.window_start, 600);
+        assert_eq!(reset_usage.spent, 75_000_000);
+    }
+
+    #[test]
+    fn test_invalid_inputs_and_uninstalled_account() {
+        let env = Env::default();
+        env.mock_all_auths();
+
+        let contract_id = env.register(AgentSpendCap, ());
+        let client = AgentSpendCapClient::new(&env, &contract_id);
+        let smart_account = Address::generate(&env);
+
+        assert_eq!(
+            client.try_install(&smart_account, &0, &100),
+            Err(Ok(CapError::InvalidConfig))
+        );
+        assert_eq!(
+            client.try_install(&smart_account, &100, &0),
+            Err(Ok(CapError::InvalidConfig))
+        );
+        assert_eq!(
+            client.try_enforce_spend(&smart_account, &100),
+            Err(Ok(CapError::NotInstalled))
+        );
+        assert_eq!(
+            client.try_get_usage(&smart_account),
+            Err(Ok(CapError::NotInstalled))
+        );
+
+        client.install(&smart_account, &100_000_000, &50);
+        assert_eq!(
+            client.try_enforce_spend(&smart_account, &0),
+            Err(Ok(CapError::InvalidAmount))
+        );
+        assert_eq!(
+            client.try_enforce_spend(&smart_account, &-5),
+            Err(Ok(CapError::InvalidAmount))
+        );
+    }
+}
