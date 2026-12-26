@@ -17,7 +17,7 @@ On-chain Soroban smart contracts implementing composable authorization policies 
 | **`duress-policy`** | `CDERPYJNBZIAGJ6SIKMGHNR74OBNKUN4CUQTSS5UJN74LSFRPJWY4DAW` | [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDERPYJNBZIAGJ6SIKMGHNR74OBNKUN4CUQTSS5UJN74LSFRPJWY4DAW) |
 | **`agent-spend-cap`** | `CAP54CZFFZRZU62JGECQQY5EKEYFQLZV23L4QZU2ESM432ZOTLQ5XHYA` | [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CAP54CZFFZRZU62JGECQQY5EKEYFQLZV23L4QZU2ESM432ZOTLQ5XHYA) |
 
-Full deployment records and WASM hashes live in [DEPLOYMENTS.md](DEPLOYMENTS.md). Technical protocol documentation lives in [docs/SUMMARY.md](docs/SUMMARY.md) and [POLICY_SPEC.md](POLICY_SPEC.md).
+Full deployment records and WASM hashes live in [DEPLOYMENTS.md](DEPLOYMENTS.md). Unified documentation lives at **[policymesh-stellar.github.io](https://policymesh-stellar.github.io)** and [POLICY_SPEC.md](POLICY_SPEC.md).
 
 ## Quickstart
 
@@ -45,7 +45,7 @@ stellar contract build
 
 ## Contributing & Security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and open issues labeled [`drips-wave`](https://github.com/PolicyMesh-Stellar/policymesh-contracts/issues?q=is%3Aopen+label%3Adrips-wave). These contracts are **unaudited** — see [SECURITY.md](SECURITY.md) before any production use.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and browse [open issues](https://github.com/PolicyMesh-Stellar/policymesh-contracts/issues) by `area:*` label. These contracts are **unaudited** — see [SECURITY.md](SECURITY.md) before any production use.
 
 ## Contributors
 
