@@ -247,3 +247,103 @@ impl DuressPolicy {
         Ok(state)
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use soroban_sdk::testutils::{Address as _, Ledger};
+    use soroban_sdk::Env;
+
+    #[test]
+    fn test_duress_lockdown_and_timelocked_recovery() {
+        let env = Env::default();
+        env.mock_all_auths();
+        env.ledger().with_mut(|li| {
+            li.sequence_number = 1_000;
+        });
+
+        let contract_id = env.register(DuressPolicy, ());
+        let client = DuressPolicyClient::new(&env, &contract_id);
+
+        let smart_account = Address::generate(&env);
+        let guardian = Address::generate(&env);
+        let delay: u32 = 100;
+
+        client.install(&smart_account, &guardian, &delay);
+        client.enforce(&smart_account);
+
+        let status = client.get_status(&smart_account);
+        assert!(!status.locked);
+
+        // Trigger duress lockdown
+        client.trigger_duress(&smart_account);
+        let locked_status = client.get_status(&smart_account);
+        assert!(locked_status.locked);
+        assert_eq!(locked_status.locked_at_ledger, 1_000);
+
+        // Enforce must reject while locked
+        assert_eq!(
+            client.try_enforce(&smart_account),
+            Err(Ok(DuressError::AccountLocked))
+        );
+
+        // Completing recovery before requesting it fails
+        assert_eq!(
+            client.try_complete_recovery(&smart_account),
+            Err(Ok(DuressError::RecoveryNotRequested))
+        );
+
+        // Guardian requests recovery at ledger 1_050
+        env.ledger().with_mut(|li| {
+            li.sequence_number = 1_050;
+        });
+        client.request_recovery(&smart_account);
+
+        // Attempt to complete recovery before delay elapses (ledger 1_149 < 1_150)
+        env.ledger().with_mut(|li| {
+            li.sequence_number = 1_149;
+        });
+        assert_eq!(
+            client.try_complete_recovery(&smart_account),
+            Err(Ok(DuressError::RecoveryDelayNotElapsed))
+        );
+
+        // Advance to exact unlock ledger (1_150) and complete recovery
+        env.ledger().with_mut(|li| {
+            li.sequence_number = 1_150;
+        });
+        client.complete_recovery(&smart_account);
+
+        let recovered_status = client.get_status(&smart_account);
+        assert!(!recovered_status.locked);
+        assert_eq!(recovered_status.unlock_requested_at, 0);
+
+        // Enforcement succeeds again
+        client.enforce(&smart_account);
+    }
+
+    #[test]
+    fn test_invalid_config_and_uninstalled_account() {
+        let env = Env::default();
+        env.mock_all_auths();
+
+        let contract_id = env.register(DuressPolicy, ());
+        let client = DuressPolicyClient::new(&env, &contract_id);
+
+        let smart_account = Address::generate(&env);
+        let guardian = Address::generate(&env);
+
+        assert_eq!(
+            client.try_install(&smart_account, &guardian, &0),
+            Err(Ok(DuressError::InvalidRecoveryDelay))
+        );
+        assert_eq!(
+            client.try_enforce(&smart_account),
+            Err(Ok(DuressError::NotInstalled))
+        );
+        assert_eq!(
+            client.try_trigger_duress(&smart_account),
+            Err(Ok(DuressError::NotInstalled))
+        );
+    }
+}
