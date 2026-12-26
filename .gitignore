@@ -1,6 +1,7 @@
 /target
 **/*.rs.bk
 *.wasm
+**/test_snapshots/
 .env
 .env.*
 !.env.example
