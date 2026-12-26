@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/logo.png" alt="PolicyMesh Logo" width="96" />
+</p>
+
 # PolicyMesh Contracts
 
 [![Rust & Soroban CI](https://github.com/PolicyMesh-Stellar/policymesh-contracts/actions/workflows/rust-ci.yml/badge.svg)](https://github.com/PolicyMesh-Stellar/policymesh-contracts/actions/workflows/rust-ci.yml)
