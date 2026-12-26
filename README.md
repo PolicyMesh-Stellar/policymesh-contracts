@@ -1,6 +1,6 @@
 # PolicyMesh Contracts
 
-[![Rust & Soroban CI](https://github.com/techAlhaji/policymesh-contracts/actions/workflows/rust-ci.yml/badge.svg)](https://github.com/techAlhaji/policymesh-contracts/actions/workflows/rust-ci.yml)
+[![Rust & Soroban CI](https://github.com/PolicyMesh-Stellar/policymesh-contracts/actions/workflows/rust-ci.yml/badge.svg)](https://github.com/PolicyMesh-Stellar/policymesh-contracts/actions/workflows/rust-ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Open-source **Policy-as-Code** Soroban smart contracts for **OpenZeppelin Soroban Smart Accounts**, providing composable on-chain authorization guardrails for human users and autonomous AI agents.
@@ -39,9 +39,9 @@ stellar contract build
 ```
 
 ## Ecosystem Repositories
-- **Contracts:** [`techAlhaji/policymesh-contracts`](https://github.com/techAlhaji/policymesh-contracts)
-- **TypeScript SDK & MPP 402 Watchtower:** [`techAlhaji/policymesh-sdk`](https://github.com/techAlhaji/policymesh-sdk)
-- **Web Studio & Attack Sandbox:** [`techAlhaji/policymesh-studio`](https://github.com/techAlhaji/policymesh-studio)
+- **Contracts:** [`PolicyMesh-Stellar/policymesh-contracts`](https://github.com/PolicyMesh-Stellar/policymesh-contracts)
+- **TypeScript SDK & MPP 402 Watchtower:** [`PolicyMesh-Stellar/policymesh-sdk`](https://github.com/PolicyMesh-Stellar/policymesh-sdk)
+- **Web Studio & Attack Sandbox:** [`PolicyMesh-Stellar/policymesh-studio`](https://github.com/PolicyMesh-Stellar/policymesh-studio)
 
 ## Security
 These contracts are **unaudited**. See [SECURITY.md](SECURITY.md) before any production use.
