@@ -143,3 +143,81 @@ impl PolicyRegistry {
             .ok_or(RegistryError::NotInitialized)
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use soroban_sdk::testutils::Address as _;
+    use soroban_sdk::{BytesN, Env, Symbol};
+
+    #[test]
+    fn test_initialize_register_and_toggle_active() {
+        let env = Env::default();
+        env.mock_all_auths();
+
+        let contract_id = env.register(PolicyRegistry, ());
+        let client = PolicyRegistryClient::new(&env, &contract_id);
+        let admin = Address::generate(&env);
+
+        client.initialize(&admin);
+
+        let name = Symbol::new(&env, "duress_policy");
+        let wasm_hash = BytesN::from_array(&env, &[0xAB; 32]);
+        client.register_policy(&name, &wasm_hash, &1);
+
+        let record = client.get_policy(&name);
+        assert_eq!(record.name, name);
+        assert_eq!(record.wasm_hash, wasm_hash);
+        assert_eq!(record.version, 1);
+        assert!(record.active);
+
+        client.set_active(&name, &false);
+        let deactivated = client.get_policy(&name);
+        assert!(!deactivated.active);
+
+        client.set_active(&name, &true);
+        let reactivated = client.get_policy(&name);
+        assert!(reactivated.active);
+    }
+
+    #[test]
+    fn test_double_initialize_rejected() {
+        let env = Env::default();
+        env.mock_all_auths();
+
+        let contract_id = env.register(PolicyRegistry, ());
+        let client = PolicyRegistryClient::new(&env, &contract_id);
+        let admin = Address::generate(&env);
+
+        client.initialize(&admin);
+        let res = client.try_initialize(&admin);
+        assert_eq!(res, Err(Ok(RegistryError::AlreadyInitialized)));
+    }
+
+    #[test]
+    fn test_invalid_version_and_missing_policy() {
+        let env = Env::default();
+        env.mock_all_auths();
+
+        let contract_id = env.register(PolicyRegistry, ());
+        let client = PolicyRegistryClient::new(&env, &contract_id);
+        let admin = Address::generate(&env);
+
+        let missing_name = Symbol::new(&env, "unknown");
+        assert_eq!(
+            client.try_get_policy(&missing_name),
+            Err(Ok(RegistryError::PolicyNotFound))
+        );
+
+        client.initialize(&admin);
+        let wasm_hash = BytesN::from_array(&env, &[0x11; 32]);
+        assert_eq!(
+            client.try_register_policy(&missing_name, &wasm_hash, &0),
+            Err(Ok(RegistryError::InvalidVersion))
+        );
+        assert_eq!(
+            client.try_set_active(&missing_name, &false),
+            Err(Ok(RegistryError::PolicyNotFound))
+        );
+    }
+}
